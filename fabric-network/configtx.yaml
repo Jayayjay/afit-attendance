@@ -1,0 +1,152 @@
+---
+Organizations:
+
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: crypto-config/ordererOrganizations/afit.edu/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+
+  - &StudentsOrg
+    Name: StudentsOrgMSP
+    ID: StudentsOrgMSP
+    MSPDir: crypto-config/peerOrganizations/studentsorg.afit.edu/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('StudentsOrgMSP.admin', 'StudentsOrgMSP.peer', 'StudentsOrgMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('StudentsOrgMSP.admin', 'StudentsOrgMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('StudentsOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('StudentsOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.studentsorg.afit.edu
+        Port: 7051
+
+  - &AdminOrg
+    Name: AdminOrgMSP
+    ID: AdminOrgMSP
+    MSPDir: crypto-config/peerOrganizations/adminorg.afit.edu/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('AdminOrgMSP.admin', 'AdminOrgMSP.peer', 'AdminOrgMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AdminOrgMSP.admin', 'AdminOrgMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AdminOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AdminOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.adminorg.afit.edu
+        Port: 9051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.afit.edu:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.afit.edu
+        Port: 7050
+        ClientTLSCert: crypto-config/ordererOrganizations/afit.edu/orderers/orderer.afit.edu/tls/server.crt
+        ServerTLSCert: crypto-config/ordererOrganizations/afit.edu/orderers/orderer.afit.edu/tls/server.crt
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+
+  AfitChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+      Capabilities:
+        <<: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *StudentsOrg
+        - *AdminOrg
+      Capabilities:
+        <<: *ApplicationCapabilities

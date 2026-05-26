@@ -1,0 +1,81 @@
+# Full-stack compose.
+# Run AFTER the Fabric network is up and chaincode is committed:
+#   cd fabric-network && ./network.sh up
+#   cd .. && docker compose up -d
+
+networks:
+  afit-net:
+    external: true          # shared with fabric-network/docker-compose.yaml
+  app-net:
+    name: app-net
+
+volumes:
+  postgres-data:
+
+services:
+
+  # ── database ──────────────────────────────────────────────────────────────
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: afit-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-afit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-afitpass}
+      POSTGRES_DB: ${POSTGRES_DB:-afit_attendance}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      # Host 5432/5433/5436/5438 are taken by other timescaledb containers.
+      # Backend reaches postgres via the docker network on :5432 internally.
+      - "5435:5432"
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-afit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── backend ───────────────────────────────────────────────────────────────
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      network: host
+    container_name: afit-backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-afit}:${POSTGRES_PASSWORD:-afitpass}@postgres:5432/${POSTGRES_DB:-afit_attendance}
+      CORS_ORIGINS: http://localhost,http://localhost:80,http://frontend
+    volumes:
+      # Mount crypto material so the gateway SDK can reach the peer TLS certs
+      - ./fabric-network/crypto-config:/crypto-config:ro
+      - ./fabric-network/wallet:/wallet
+      - ./fabric-network/connection-profile.json:/connection-profile.json:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-net
+      - afit-net          # so the backend can reach peer0 and orderer
+    restart: unless-stopped
+
+  # ── frontend ──────────────────────────────────────────────────────────────
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      network: host
+    container_name: afit-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-net
+    restart: unless-stopped

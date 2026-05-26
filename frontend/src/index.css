@@ -1,0 +1,244 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── base ──────────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-ink-900 text-ink-100 antialiased;
+    font-family: 'Geist', system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01', 'ss02';
+    background-image:
+      radial-gradient(circle at 12% -10%, rgba(34, 211, 238, 0.08), transparent 40%),
+      radial-gradient(circle at 110% 10%, rgba(245, 184, 64, 0.05), transparent 40%);
+    background-attachment: fixed;
+    color: #e8eef9;
+  }
+
+  /* tabular numerals everywhere — this is a data app */
+  table, .tabular, .stat-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* selection */
+  ::selection {
+    background-color: rgba(34, 211, 238, 0.35);
+    color: white;
+  }
+
+  /* scrollbars */
+  ::-webkit-scrollbar         { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track   { background: #070b15; }
+  ::-webkit-scrollbar-thumb   { background: #1c2742; border-radius: 8px; border: 2px solid #070b15; }
+  ::-webkit-scrollbar-thumb:hover { background: #2a3a5e; }
+
+  /* placeholder colour */
+  ::placeholder { color: #5e6c8f; opacity: 1; }
+
+  /* base headings */
+  h1, h2, h3, h4 { color: #f1f5fb; letter-spacing: -0.01em; }
+}
+
+/* ─── components ────────────────────────────────────────────────────────── */
+@layer components {
+
+  /* ── buttons ─────────────────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md
+           text-sm font-medium tracking-wide transition-all
+           focus:outline-none focus:ring-2 focus:ring-signal-400/50 focus:ring-offset-2 focus:ring-offset-ink-900
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn relative overflow-hidden
+           bg-signal-400 text-ink-950
+           hover:bg-signal-300 hover:shadow-glow
+           active:translate-y-px;
+  }
+  .btn-danger {
+    @apply btn bg-red-500/90 text-white hover:bg-red-500;
+  }
+  .btn-outline {
+    @apply btn border border-ink-600 bg-ink-800/60 text-ink-100
+           hover:border-signal-400/60 hover:text-signal-300 hover:bg-ink-700/60;
+  }
+  .btn-ghost {
+    @apply btn text-ink-100 hover:text-signal-300 hover:bg-ink-800/60;
+  }
+
+  /* ── inputs ──────────────────────────────────────────────── */
+  .input {
+    @apply w-full rounded-md border border-ink-600 bg-ink-800/60
+           px-3 py-2 text-sm text-ink-100
+           placeholder:text-ink-400
+           focus:outline-none focus:border-signal-400/70 focus:ring-2 focus:ring-signal-400/20
+           transition;
+  }
+  select.input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2367e8f9' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    appearance: none;
+    padding-right: 2rem;
+  }
+
+  /* ── card / panel ────────────────────────────────────────── */
+  .card {
+    @apply relative rounded-lg border border-ink-600/70 bg-ink-800/70
+           p-6 backdrop-blur-sm;
+  }
+  .card-glow {
+    @apply card border-signal-400/40 shadow-glow-soft;
+  }
+  /* Plain panel — same as card with a defined header style */
+  .panel {
+    @apply relative rounded-lg border border-ink-600 bg-ink-800/80 p-6;
+  }
+  .panel-header {
+    @apply flex items-center justify-between text-xs font-medium text-ink-300 mb-4;
+  }
+
+  /* ── badges ─────────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded
+           text-xs font-medium border;
+  }
+  .badge-green  { @apply badge border-emerald-400/30 bg-emerald-400/10 text-emerald-300; }
+  .badge-red    { @apply badge border-red-400/30     bg-red-400/10     text-red-300;     }
+  .badge-yellow { @apply badge border-amber-400/30   bg-amber-400/10   text-amber-300;   }
+  .badge-blue   { @apply badge border-signal-400/30  bg-signal-400/10  text-signal-300;  }
+  .badge-gold   { @apply badge border-gold-400/40    bg-gold-400/10    text-gold-400;    }
+  .badge-muted  { @apply badge border-ink-500        bg-ink-700/60     text-ink-300;     }
+
+  /* ── live status dot (pulses signal cyan) ───────────────── */
+  .status-dot {
+    @apply relative inline-block w-2 h-2 rounded-full bg-signal-400;
+  }
+  .status-dot::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 0 rgba(34,211,238,0.6);
+    animation: pulseDot 1.8s cubic-bezier(0.4,0,0.6,1) infinite;
+  }
+
+  /* ── tables ─────────────────────────────────────────────── */
+  .data-table {
+    @apply min-w-full text-sm;
+  }
+  .data-table thead th {
+    @apply px-4 py-3 text-left text-xs font-medium
+           text-ink-300 bg-ink-900/40
+           border-b border-ink-600;
+  }
+  .data-table tbody td {
+    @apply px-4 py-3 border-b border-ink-600/40 text-ink-100;
+  }
+  .data-table tbody tr {
+    @apply transition-colors;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-ink-700/40;
+  }
+
+  /* ── labels & captions ──────────────────────────────────── */
+  .label {
+    @apply block text-xs font-medium text-ink-300 mb-1.5;
+  }
+  .caption {
+    @apply text-xs text-ink-300;
+  }
+  .mono {
+    @apply font-mono text-[0.85em] tracking-tight;
+  }
+
+  /* ── kbd-style data chip for IDs ─────────────────────────── */
+  .chip-mono {
+    @apply font-mono text-[11px] px-1.5 py-0.5 rounded
+           border border-ink-500 bg-ink-900/60 text-ink-200;
+  }
+
+  /* ── stat block for dashboards ──────────────────────────── */
+  .stat {
+    @apply relative rounded-lg border border-ink-600 bg-ink-800/70 p-5
+           overflow-hidden;
+  }
+  .stat-label {
+    @apply text-xs font-medium text-ink-300;
+  }
+  .stat-value {
+    @apply text-3xl font-semibold text-ink-100 leading-none mt-2 tabular;
+  }
+
+  /* ── alert / banner ─────────────────────────────────────── */
+  .alert-error {
+    @apply rounded-md border border-red-400/30 bg-red-500/10
+           px-4 py-3 text-sm text-red-200;
+  }
+  .alert-success {
+    @apply rounded-md border border-emerald-400/30 bg-emerald-500/10
+           px-4 py-3 text-sm text-emerald-200;
+  }
+  .alert-info {
+    @apply rounded-md border border-signal-400/30 bg-signal-400/10
+           px-4 py-3 text-sm text-signal-200;
+  }
+
+  /* ── progress bar (for attendance %) ───────────────────── */
+  .progress-track {
+    @apply h-1.5 w-full rounded-full bg-ink-700 overflow-hidden;
+  }
+  .progress-fill {
+    @apply h-full rounded-full transition-all;
+    background: linear-gradient(90deg, theme(colors.signal.500), theme(colors.signal.300));
+  }
+  .progress-fill-warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+  .progress-fill-bad  { background: linear-gradient(90deg, #b91c1c, #f87171); }
+
+  /* ── divider with label ─────────────────────────────────── */
+  .divider-label {
+    @apply flex items-center gap-3 text-xs text-ink-400 my-6;
+  }
+  .divider-label::before,
+  .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, theme(colors.ink.500), transparent);
+  }
+}
+
+/* ─── utilities ─────────────────────────────────────────────────────────── */
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  /* dot-grid background for hero/empty surfaces */
+  .bg-grid {
+    background-image: radial-gradient(rgba(148,163,200,0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .bg-grid-fine {
+    background-image: radial-gradient(rgba(148,163,200,0.06) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+
+  /* Vertical scanline overlay for "scanner" surfaces */
+  .scanlines::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(34,211,238,0.04) 0 2px,
+      transparent 2px 4px
+    );
+    pointer-events: none;
+  }
+}

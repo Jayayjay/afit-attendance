@@ -1,0 +1,83 @@
+{
+  "name": "afit-attendance-network",
+  "version": "1.0.0",
+  "client": {
+    "organization": "StudentsOrg",
+    "connection": {
+      "timeout": {
+        "peer": { "endorser": "300" },
+        "orderer": "300"
+      }
+    }
+  },
+  "channels": {
+    "attendance-channel": {
+      "orderers": ["orderer.afit.edu"],
+      "peers": {
+        "peer0.studentsorg.afit.edu": {
+          "endorsingPeer": true,
+          "chaincodeQuery": true,
+          "ledgerQuery": true,
+          "eventSource": true
+        },
+        "peer0.adminorg.afit.edu": {
+          "endorsingPeer": true,
+          "chaincodeQuery": false,
+          "ledgerQuery": false,
+          "eventSource": false
+        }
+      }
+    }
+  },
+  "organizations": {
+    "StudentsOrg": {
+      "mspid": "StudentsOrgMSP",
+      "peers": ["peer0.studentsorg.afit.edu"],
+      "certificateAuthorities": [],
+      "adminPrivateKey": {
+        "path": "crypto-config/peerOrganizations/studentsorg.afit.edu/users/Admin@studentsorg.afit.edu/msp/keystore/priv_sk"
+      },
+      "signedCert": {
+        "path": "crypto-config/peerOrganizations/studentsorg.afit.edu/users/Admin@studentsorg.afit.edu/msp/signcerts/Admin@studentsorg.afit.edu-cert.pem"
+      }
+    },
+    "AdminOrg": {
+      "mspid": "AdminOrgMSP",
+      "peers": ["peer0.adminorg.afit.edu"]
+    }
+  },
+  "orderers": {
+    "orderer.afit.edu": {
+      "url": "grpcs://orderer.afit.edu:7050",
+      "grpcOptions": {
+        "ssl-target-name-override": "orderer.afit.edu",
+        "hostnameOverride": "orderer.afit.edu"
+      },
+      "tlsCACerts": {
+        "path": "crypto-config/ordererOrganizations/afit.edu/orderers/orderer.afit.edu/msp/tlscacerts/tlsca.afit.edu-cert.pem"
+      }
+    }
+  },
+  "peers": {
+    "peer0.studentsorg.afit.edu": {
+      "url": "grpcs://peer0.studentsorg.afit.edu:7051",
+      "grpcOptions": {
+        "ssl-target-name-override": "peer0.studentsorg.afit.edu",
+        "hostnameOverride": "peer0.studentsorg.afit.edu"
+      },
+      "tlsCACerts": {
+        "path": "crypto-config/peerOrganizations/studentsorg.afit.edu/peers/peer0.studentsorg.afit.edu/tls/ca.crt"
+      }
+    },
+    "peer0.adminorg.afit.edu": {
+      "url": "grpcs://peer0.adminorg.afit.edu:9051",
+      "grpcOptions": {
+        "ssl-target-name-override": "peer0.adminorg.afit.edu",
+        "hostnameOverride": "peer0.adminorg.afit.edu"
+      },
+      "tlsCACerts": {
+        "path": "crypto-config/peerOrganizations/adminorg.afit.edu/peers/peer0.adminorg.afit.edu/tls/ca.crt"
+      }
+    }
+  }
+}
